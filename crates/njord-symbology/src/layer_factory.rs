@@ -237,6 +237,11 @@ pub fn extra_layers() -> Vec<Entry> {
     vec![Entry::new("PLY", ply::Ply)]
 }
 
+/// AML (Additional Military Layers).
+pub fn aml_layers() -> Vec<Entry> {
+    vec![Entry::new("smalbo", smalbo::Smalbo)]
+}
+
 /// Every registered layerable in draw order, with the config and colours the rules read.
 pub struct LayerFactory {
     pub cx: Context,
@@ -244,7 +249,7 @@ pub struct LayerFactory {
 }
 
 impl LayerFactory {
-    /// Base, standard, inland and extra layers, then `Debug` when `config.debug_tile`.
+    /// Base, standard, inland, extra and AML layers, then `Debug` when `config.debug_tile`.
     ///
     /// # Panics
     ///
@@ -254,6 +259,7 @@ impl LayerFactory {
         entries.extend(standard_layers());
         entries.extend(inland_layers());
         entries.extend(extra_layers());
+        entries.extend(aml_layers());
         if config.debug_tile {
             entries.push(Entry::new("DEBUG", debug::Debug));
         }

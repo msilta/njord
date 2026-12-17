@@ -122,6 +122,7 @@ pub mod sistat;
 pub mod sistaw;
 pub mod slcons;
 pub mod slogrd;
+pub mod smalbo;
 pub mod sndwav;
 pub mod soundg;
 pub mod splare;
