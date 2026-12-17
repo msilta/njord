@@ -57,10 +57,7 @@ pub(crate) fn chart_insert<R: S57Reader + ?Sized>(cell: &R) -> Result<ChartInser
         })
     };
 
-    let scale = props
-        .get("DSPM_CSCL")
-        .and_then(int_value)
-        .ok_or_else(|| err("DSID DSPM_CSCL is missing"))?;
+    let scale = effective_scale(&props)?;
     let center_lat = if south.is_finite() && north.is_finite() {
         (south + north) / 2.0
     } else {
@@ -92,6 +89,34 @@ pub(crate) fn chart_insert<R: S57Reader + ?Sized>(cell: &R) -> Result<ChartInser
         dsid_props: props,
         chart_txt,
     })
+}
+
+/// Compilation scale (`DSPM_CSCL`), falling back by `DSID_INTU` usage band for
+/// scaleless AML cells (`DSID_PSDN == "AML"` with `DSPM_CSCL <= 1`).
+fn effective_scale(props: &JsonObject) -> Result<i32, Error> {
+    let raw_scale = props
+        .get("DSPM_CSCL")
+        .and_then(int_value)
+        .ok_or_else(|| Error("DSID DSPM_CSCL is missing".to_string()))?;
+
+    let is_aml = string_value(props, "DSID_PSDN").is_some_and(|s| s.eq_ignore_ascii_case("AML"));
+
+    if is_aml && raw_scale <= 1 {
+        let fallback = match props.get("DSID_INTU").and_then(int_value) {
+            Some(100) => 50_000,    // Band U: Unbounded / scaleless
+            Some(101) => 3_000_000, // Band 1: Overview
+            Some(102) => 1_000_000, // Band 2: General
+            Some(103) => 350_000,   // Band 3: Coastal
+            Some(104) => 90_000,    // Band 4: Approach
+            Some(105) => 22_000,    // Band 5: Harbour
+            Some(106) => 5_000,     // Band 6: Berthing
+            Some(107) => 2_000,     // Band 7: Precision / tactical
+            _ => 50_000,
+        };
+        Ok(fallback)
+    } else {
+        Ok(raw_scale)
+    }
 }
 
 /// A string prop's content, or a number or boolean prop as text.
