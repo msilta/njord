@@ -102,9 +102,9 @@ fn effective_scale(props: &JsonObject) -> Result<i32, Error> {
         .get("DSPM_CSCL")
         .and_then(int_value)
         .ok_or_else(|| Error("DSID DSPM_CSCL is missing".to_string()))?;
-    let is_aml = string_value(props, "DSID_PSDN")
-        .is_some_and(|s| s.eq_ignore_ascii_case("AML") || s.eq_ignore_ascii_case("ESB") || s.eq_ignore_ascii_case("RAL"));
-    if is_aml && raw_scale <= 1 {
+    let is_aml = string_value(props, "DSID_PSDN").is_some_and(|s| s.eq_ignore_ascii_case("AML"));
+    if is_aml && raw_scale <= 1
+    {
         let fallback = match props.get("DSID_INTU").and_then(int_value) {
             Some(100) => 50_000,    // Band U: Unbounded / scaleless
             Some(101) => 3_000_000, // Band 1: Overview
@@ -112,7 +112,8 @@ fn effective_scale(props: &JsonObject) -> Result<i32, Error> {
             Some(103) => 350_000,   // Band 3: Coastal
             Some(104) => 90_000,    // Band 4: Approach
             Some(105) => 22_000,    // Band 5: Harbour
-            Some(106) => 5_000,     // Band 6: Berthing
+            Some(106) => 8_000,     // Band 6: Berthing
+            Some(107) => 4_000,     // Band 7: Precision
             _ => 50_000,
         };
         Ok(fallback)

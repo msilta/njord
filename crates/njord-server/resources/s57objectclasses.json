@@ -9928,6 +9928,7 @@
       "snrflc",
       "soudat",
       "stacon",
+      "staobj",
       "surdat",
       "SUREND",
       "tarstg",
@@ -9962,7 +9963,7 @@
     "Attribute_C": [],
     "Class": "G",
     "Primitives": [
-      "P"
+      "Point"
     ]
   },
   "m_conf + catcnf": {
