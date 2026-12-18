@@ -283,7 +283,7 @@ fn add_charts(
                 let Some(geometry) = feature.geometry else {
                     continue;
                 };
-                let clipped = if feature.layer == "LIGHTS" {
+                let clipped = if feature.layer == "LIGHTS" || feature.layer == "smalbo" {
                     geometry
                 } else {
                     intersection(&geometry, &include)
