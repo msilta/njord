@@ -18,6 +18,7 @@
   "enableRegionExport": true,
   "useTileCache": false,
   "unRestrictedProducers": [550],
+  "skipChartRestrictions": false,
   "regionExports": [
     {
       "name": "WORLD",

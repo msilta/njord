@@ -121,6 +121,8 @@ pub struct ChartsConfig {
     /// configurations njord ships list 550, NOAA.
     #[serde(default, rename = "unRestrictedProducers")]
     pub unrestricted_producers: Vec<i32>,
+    /// Skip the "unrestricted_producers" check and make every ingested chart unrestricted.
+    pub skip_chart_restrictions: bool,
     /// The master secret the keys of licensed region archives are derived from: base64 of 32
     /// random bytes, shared with the key issuer and with nobody else. Only a process that
     /// exports regions needs it, and only when a region is flagged `restricted`.

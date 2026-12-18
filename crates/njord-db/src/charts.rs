@@ -450,26 +450,34 @@ impl Db {
             .as_ref()
             .map(serde_json::to_string)
             .transpose()?;
-        let restricted = restricted_sql("$8::jsonb", "$10");
-        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+
+        let restricted = if *self.is_restrictions_skipped() {
+            "false".to_string()
+        } else {
+            restricted_sql("$8::jsonb", "$10")
+        };
+        let sql = sqlx::AssertSqlSafe(format!(
             "INSERT INTO charts (name, scale, file_name, updated, issued, zoom, covr, dsid_props,
                                  chart_txt, restricted)
              VALUES ($1, $2, $3, $4, $5, $6, st_setsrid(st_geomfromgeojson($7), 4326), $8::jsonb, $9,
                      {restricted})
              RETURNING {CHART_COLUMNS};"
-        )))
-        .bind(&insert.name)
-        .bind(insert.scale)
-        .bind(&insert.file_name)
-        .bind(&insert.updated)
-        .bind(&insert.issued)
-        .bind(insert.zoom)
-        .bind(covr)
-        .bind(sqlx::types::Json(&insert.dsid_props))
-        .bind(sqlx::types::Json(&insert.chart_txt))
-        .bind(self.unrestricted_producers())
-        .fetch_one(&mut *tx)
-        .await?;
+        ));
+
+        let mut query = sqlx::query(sql)
+            .bind(&insert.name)
+            .bind(insert.scale)
+            .bind(&insert.file_name)
+            .bind(&insert.updated)
+            .bind(&insert.issued)
+            .bind(insert.zoom)
+            .bind(covr)
+            .bind(sqlx::types::Json(&insert.dsid_props))
+            .bind(sqlx::types::Json(&insert.chart_txt));
+        if !*self.is_restrictions_skipped() {
+            query = query.bind(self.unrestricted_producers());
+        }
+        let row = query.fetch_one(&mut *tx).await?;
         let chart = chart_from_row(&row, Vec::new(), 0)?;
         tx.commit().await?;
         Ok((chart, before))
@@ -517,7 +525,11 @@ impl Db {
     /// `DSID_AGEN` is not an integer. No row is changed then.
     pub async fn reconcile_restricted(&self) -> Result<u64> {
         let mut conn = self.conn().await?;
-        let restricted = restricted_sql("dsid_props", "$1");
+        let restricted = if *self.is_restrictions_skipped() {
+            "false".to_string()
+        } else {
+            restricted_sql("dsid_props", "$1")
+        };
         Ok(sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE charts SET restricted = {restricted}
              WHERE restricted IS DISTINCT FROM {restricted};"

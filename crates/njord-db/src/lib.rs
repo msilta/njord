@@ -67,6 +67,7 @@ pub struct Db {
     pool: PgPool,
     retry: RetryPolicy,
     unrestricted_producers: Arc<[i32]>,
+    skip_chart_restrictions: Arc<bool>,
 }
 
 impl Db {
@@ -94,19 +95,26 @@ impl Db {
             pool,
             retry: RetryPolicy::default(),
             unrestricted_producers: Arc::from([]),
+            skip_chart_restrictions: Arc::new(false),
         }
     }
 
     /// The same handle classifying charts by `producers`: the IHO producer codes (`DSID_AGEN`)
     /// whose charts are unrestricted, the server's `unRestrictedProducers`.
     ///
-    /// A chart is restricted unless its producer is in the list, so a chart with no producer
-    /// is restricted, and with an empty list every chart is. The list is applied wherever a
+    /// A chart is restricted unless its producer is in the list or the restrictions are completely
+    /// skipped, so a chart with no producer is restricted, and with an empty list every chart is.
+    /// The list is applied wherever a
     /// chart row is written ([`insert_chart`](Db::insert_chart)), by migration 5 to the rows
     /// already there, and by [`reconcile_restricted`](Db::reconcile_restricted).
-    pub fn with_unrestricted_producers(self, producers: &[i32]) -> Db {
+    pub fn with_unrestricted_producers(
+        self,
+        producers: &[i32],
+        skip_chart_restrictions: &bool,
+    ) -> Db {
         Db {
             unrestricted_producers: Arc::from(producers),
+            skip_chart_restrictions: Arc::new(*skip_chart_restrictions),
             ..self
         }
     }
@@ -114,6 +122,10 @@ impl Db {
     /// The IHO producer codes whose charts are unrestricted.
     pub fn unrestricted_producers(&self) -> &[i32] {
         &self.unrestricted_producers
+    }
+
+    pub fn is_restrictions_skipped(&self) -> &bool {
+        &self.skip_chart_restrictions
     }
 
     /// The same handle with another [`RetryPolicy`].

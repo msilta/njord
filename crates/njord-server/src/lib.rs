@@ -98,8 +98,12 @@ pub const MAX_DB_CONNECTIONS: u32 = 10;
 ///
 /// Returns an error when the connection URL cannot be parsed.
 pub fn connect(config: &ChartsConfig) -> Result<Db, njord_db::Error> {
-    Db::connect_lazy(&config.pg_connection_info, MAX_DB_CONNECTIONS)
-        .map(|db| db.with_unrestricted_producers(&config.unrestricted_producers))
+    Db::connect_lazy(&config.pg_connection_info, MAX_DB_CONNECTIONS).map(|db| {
+        db.with_unrestricted_producers(
+            &config.unrestricted_producers,
+            &config.skip_chart_restrictions,
+        )
+    })
 }
 
 /// Makes every chart's `restricted` flag agree with the configured `unRestrictedProducers`, and
