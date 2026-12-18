@@ -452,7 +452,7 @@ impl Db {
             .transpose()?;
 
         let restricted = if *self.is_restrictions_skipped() {
-            tracing::warn!("Skipping chart producers restrictions");
+            tracing::warn!("skipping chart producer restrictions");
             "false".to_string()
         } else {
             restricted_sql("$8::jsonb", "$10")
@@ -527,7 +527,7 @@ impl Db {
     pub async fn reconcile_restricted(&self) -> Result<u64> {
         let mut conn = self.conn().await?;
         let restricted = if *self.is_restrictions_skipped() {
-            tracing::warn!("Skipping chart producers restrictions");
+            tracing::warn!("skipping chart producer restrictions");
             "false".to_string()
         } else {
             restricted_sql("dsid_props", "$1")
