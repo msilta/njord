@@ -1,0 +1,6 @@
+Using GDAL S57*.csv files as a baseline with minor tweaks to improve AML parsing.
+
+For the dev environment, set this dir in the S57_CSV env variable.
+E.g. export S57_CSV="$(realpath ./crates/njord-server/resources/s57-csv)"
+
+In the Docker env, the env variable should be properly initialized.
