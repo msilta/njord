@@ -23,6 +23,7 @@ use tokio::sync::Mutex;
 /// configuration lists them: NOAA's 550. A chart from any other producer, or with no
 /// `DSID_AGEN`, is restricted.
 pub const UNRESTRICTED_PRODUCERS: [i32; 1] = [550];
+pub const SKIP_RESTRICTED_CHARTS: bool = false;
 
 pub const DEFAULT_PG: &str = "postgresql://admin:mysecretpassword@localhost:6432";
 
@@ -65,7 +66,7 @@ pub fn db(name: &str) -> Db {
         .max_connections(4)
         .connect_lazy(&url(name))
         .expect("pool");
-    Db::new(pool).with_unrestricted_producers(&UNRESTRICTED_PRODUCERS)
+    Db::new(pool).with_unrestricted_producers(&UNRESTRICTED_PRODUCERS, &SKIP_RESTRICTED_CHARTS)
 }
 
 /// Holds PostGIS only; every test database is copied from it, which is much faster than

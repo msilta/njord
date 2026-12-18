@@ -165,7 +165,7 @@ async fn a_chart_is_restricted_unless_its_producer_is_listed() {
         "and the tile path reads it"
     );
 
-    let closed = db.clone().with_unrestricted_producers(&[]);
+    let closed = db.clone().with_unrestricted_producers(&[], &false);
     assert!(
         closed
             .insert_chart(&chart("noaa.000", Some(json!(NOAA))), true)
@@ -227,7 +227,9 @@ async fn reconcile_follows_the_list_in_both_directions() {
         "the rows were written under this list"
     );
 
-    let both = db.clone().with_unrestricted_producers(&[NOAA, LICENSED]);
+    let both = db
+        .clone()
+        .with_unrestricted_producers(&[NOAA, LICENSED], &common::SKIP_RESTRICTED_CHARTS);
     assert_eq!(
         both.reconcile_restricted().await.unwrap(),
         1,
@@ -237,7 +239,7 @@ async fn reconcile_follows_the_list_in_both_directions() {
     assert!(restricted(&db, "unknown.000").await);
     assert_eq!(both.reconcile_restricted().await.unwrap(), 0, "idempotent");
 
-    let none = db.clone().with_unrestricted_producers(&[]);
+    let none = db.clone().with_unrestricted_producers(&[], &false);
     assert_eq!(
         none.reconcile_restricted().await.unwrap(),
         2,

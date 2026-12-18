@@ -241,7 +241,7 @@ async fn layer_counts(db: &Db) -> Vec<(String, String, i64)> {
 async fn migrating_with_no_unrestricted_producer_restricts_every_chart() {
     let db = fresh_db("mig_v1_closed")
         .await
-        .with_unrestricted_producers(&[]);
+        .with_unrestricted_producers(&[], &false);
     exec(&db, VERSION_1_SCHEMA).await;
     exec(&db, VERSION_1_DATA).await;
     migrate(&db).await;

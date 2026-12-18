@@ -29,6 +29,7 @@ pub const DATABASE: &str = "njord_rust_server_test";
 /// configuration lists them: NOAA's 550, which the three fixture cells carry. A chart from any
 /// other producer, or with no `DSID_AGEN`, is restricted.
 pub const UNRESTRICTED_PRODUCERS: [i32; 1] = [550];
+pub const SKIP_RESTRICTED_CHARTS: bool = false;
 const SEED_LOCK: i64 = 0x6e6a_6f72_6473_7276;
 
 pub const CELLS: [&str; 3] = [
@@ -76,7 +77,7 @@ pub fn offline_state(name: &str) -> Arc<AppState> {
 pub fn connect(database: &str, max_connections: u32) -> Db {
     Db::connect_lazy(&url(database), max_connections)
         .unwrap()
-        .with_unrestricted_producers(&UNRESTRICTED_PRODUCERS)
+        .with_unrestricted_producers(&UNRESTRICTED_PRODUCERS, &SKIP_RESTRICTED_CHARTS)
 }
 
 pub fn state_with(name: &str, db: Db, overrides: &str) -> Arc<AppState> {
@@ -244,7 +245,7 @@ async fn populate() {
         .execute(&pool)
         .await
         .unwrap();
-    let db = Db::new(pool).with_unrestricted_producers(&UNRESTRICTED_PRODUCERS);
+    let db = Db::new(pool).with_unrestricted_producers(&UNRESTRICTED_PRODUCERS, &SKIP_RESTRICTED_CHARTS);
     njord_server::migrate(&db).await.expect("migrate");
     for cell in CELLS {
         ingest_cell(&db, &testdata().join(cell)).await;

@@ -691,7 +691,10 @@ async fn startup_reconciles_the_charts_with_the_configured_list() {
             ChartsConfig::load(&common::resources(), Some(&overrides.to_string())).unwrap();
         let db = njord_db::Db::connect_lazy(&common::url(database), 4)
             .unwrap()
-            .with_unrestricted_producers(&config.unrestricted_producers);
+            .with_unrestricted_producers(
+                &config.unrestricted_producers,
+                &common::SKIP_RESTRICTED_CHARTS,
+            );
         let mut config = config;
         config.chart_temp_data = common::temp_dir(name);
         AppState::new(config, &common::resources(), db).unwrap()

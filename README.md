@@ -79,7 +79,6 @@ Logging uses `RUST_LOG` (default `info`), e.g. `RUST_LOG=njord_server=debug`.
 ```bash
 # 1. Start the dev PostGIS (PostgreSQL on 6432; admin / mysecretpassword). The first start
 #    creates the njord_rust database with PostGIS loaded (see chart_server_db/README.md).
-podman machine start
 cd chart_server_db && podman-compose up -d && cd ..
 
 # 2. Build the web UI
