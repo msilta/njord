@@ -92,15 +92,18 @@ pub(crate) fn chart_insert<R: S57Reader + ?Sized>(cell: &R) -> Result<ChartInser
 }
 
 /// Compilation scale (`DSPM_CSCL`), falling back by `DSID_INTU` usage band for
-/// scaleless AML cells (`DSID_PSDN == "AML"` with `DSPM_CSCL <= 1`).
+/// scaleless AML cells (`DSID_PSDN == "AML|ESB|RAL"` with `DSPM_CSCL <= 1`).
+///
+/// - DSPM_CSCL: Compilation Scale of Data
+/// - DSID_PSDN: Product Specification Description
+/// - DSID_INTU: Intended Usage
 fn effective_scale(props: &JsonObject) -> Result<i32, Error> {
     let raw_scale = props
         .get("DSPM_CSCL")
         .and_then(int_value)
         .ok_or_else(|| Error("DSID DSPM_CSCL is missing".to_string()))?;
-
-    let is_aml = string_value(props, "DSID_PSDN").is_some_and(|s| s.eq_ignore_ascii_case("AML"));
-
+    let is_aml = string_value(props, "DSID_PSDN")
+        .is_some_and(|s| s.eq_ignore_ascii_case("AML") || s.eq_ignore_ascii_case("ESB") || s.eq_ignore_ascii_case("RAL"));
     if is_aml && raw_scale <= 1 {
         let fallback = match props.get("DSID_INTU").and_then(int_value) {
             Some(100) => 50_000,    // Band U: Unbounded / scaleless
@@ -110,7 +113,6 @@ fn effective_scale(props: &JsonObject) -> Result<i32, Error> {
             Some(104) => 90_000,    // Band 4: Approach
             Some(105) => 22_000,    // Band 5: Harbour
             Some(106) => 5_000,     // Band 6: Berthing
-            Some(107) => 2_000,     // Band 7: Precision / tactical
             _ => 50_000,
         };
         Ok(fallback)
